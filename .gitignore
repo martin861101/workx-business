@@ -1,0 +1,47 @@
+# Secrets
+.env
+secrets/
+
+# Local / reference / tooling files
+Cash Track Ribbon Invoice Logo.png
+STATE.md
+hookitup-colab
+quickstart_api.md
+.trace-mcp
+
+# Dependencies & lockfiles
+backend/node_modules
+backend/package-lock.json
+frontend/node_modules
+frontend/package-lock.json
+scripts/node_modules
+scripts/package-lock.json
+
+# Build artifacts
+backend/dist
+frontend/dist
+frontend/tsconfig.tsbuildinfo
+
+# Runtime storage
+/backups/
+storage/uploads
+storage/backups
+storage/proofs
+
+# Bundled Colab runtime files (never commit live client data or credentials)
+/colab/.env
+/colab/.env.*
+!/colab/.env.example
+/colab/clients/
+/colab/uploads/
+/colab/project-files/
+/colab/data/
+/colab/node_modules/
+/colab/dist/
+
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.dump

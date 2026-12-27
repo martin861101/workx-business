@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connected Reporting — Delivery Workspace</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/logo.png" alt="Connected Reporting" class="brand-logo">
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-title">Delivery Workspace</span>
+      </div>
+
+      <nav class="primary-nav" aria-label="Workspace sections">
+        <button type="button" class="nav-tab is-active" id="navPlan" data-view="plan">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2.5"/><path d="M6.5 8h7M6.5 11.5h4.5"/></svg>
+          <span>Plan</span>
+          <span class="nav-count" id="navPlanCount">0/0</span>
+        </button>
+        <button type="button" class="nav-tab" id="navCollab" data-view="collab">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10c0-3.3 2.9-6 6.5-6s6.5 2.7 6.5 6-2.9 6-6.5 6c-1 0-1.9-.2-2.7-.5L4 16.5l.8-2.8C4 12.7 3.5 11.4 3.5 10Z"/></svg>
+          <span>Collab</span>
+          <span class="nav-count" id="navCollabCount">0</span>
+        </button>
+        <button type="button" class="nav-tab" id="navActivity" data-view="activity">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5h3l2-5 3.5 9 2-4h3.5"/></svg>
+          <span>Activity</span>
+          <span class="nav-count" id="navActivityCount">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-meta">
+        <button type="button" class="identity-btn" id="identityBtn" title="Set your display name for comments and chat">
+          <span class="role-dot" id="roleDot" aria-hidden="true"></span>
+          <span id="accessLabel">Loading…</span>
+          <svg class="icon icon-xs" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.3 2.7a1.5 1.5 0 0 1 2.1 2.1L5.8 12.4 3 13l.6-2.8 7.7-7.5Z"/></svg>
+        </button>
+        <button type="button" class="logout-btn" id="logoutBtn" title="Sign out of workspace">
+          <svg class="icon icon-xs" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6"/><path d="M10.5 11 13.5 8l-3-3"/><path d="M13.5 8H6"/></svg>
+          <span>Log out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <!-- Loading skeleton -->
+    <div class="skeleton-shell" id="loadingSkeleton" aria-busy="true">
+      <div class="skeleton-bar skeleton-h1"></div>
+      <div class="skeleton-bar skeleton-sub"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton-box"></div>
+        <div class="skeleton-box"></div>
+      </div>
+    </div>
+
+    <!-- PLAN VIEW -->
+    <section class="view" id="viewPlan" hidden>
+      <div class="overview-panel">
+        <div class="overview-main">
+          <div class="overview-title-row">
+            <h1>Connected Reporting</h1>
+            <span class="sync-pill" id="syncPill">
+              <span class="sync-dot" aria-hidden="true"></span>
+              <span id="syncText">Live workspace</span>
+            </span>
+          </div>
+          <p class="overview-intro" id="projectIntro"></p>
+        </div>
+
+        <div class="overview-progress">
+          <div class="progress-head">
+            <span class="progress-label">Implementation progress</span>
+            <span class="progress-pct" id="overallPercent">0%</span>
+          </div>
+          <div class="segmented-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallBar" aria-label="Overall implementation progress">
+            <span class="seg-done" id="segDone" style="width:0%"></span>
+            <span class="seg-active" id="segActive" style="width:0%"></span>
+          </div>
+          <div class="progress-stats" id="progressStats"></div>
+        </div>
+      </div>
+
+      <div class="plan-layout">
+        <aside class="rail" aria-label="Filters and references">
+          <div class="rail-section">
+            <h2 class="rail-heading">Workstreams</h2>
+            <div class="rail-list" id="streamFilters"></div>
+          </div>
+
+          <div class="rail-divider"></div>
+
+          <div class="rail-section">
+            <h2 class="rail-heading">Status</h2>
+            <div class="rail-chips" id="statusFilters"></div>
+          </div>
+
+          <div class="rail-divider"></div>
+
+          <div class="rail-section">
+            <h2 class="rail-heading">Provider references</h2>
+            <div class="ref-list" id="providerRefs"></div>
+          </div>
+        </aside>
+
+        <div class="plan-main">
+          <div class="toolbar">
+            <label class="search-field">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg>
+              <input type="search" id="planSearch" placeholder="Search checklist items or specifications…" autocomplete="off">
+            </label>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="toggleAllBtn">Expand all</button>
+            </div>
+          </div>
+
+          <div id="planSections" class="sections-stack" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLABORATION VIEW -->
+    <section class="view" id="viewCollab" hidden>
+      <div class="view-header">
+        <div>
+          <h1>Collaboration</h1>
+          <p class="view-sub">Shared discussion, project links, and local screenshot gallery for owner and client.</p>
+        </div>
+        <div class="view-header-actions">
+          <div class="subtabs" role="tablist" aria-label="Collaboration sections">
+            <button type="button" role="tab" class="subtab is-active" data-collab-tab="chat" id="collabTabChat">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10c0-3.3 2.9-6 6.5-6s6.5 2.7 6.5 6-2.9 6-6.5 6c-1 0-1.9-.2-2.7-.5L4 16.5l.8-2.8C4 12.7 3.5 11.4 3.5 10Z"/></svg>
+              <span>Team Chat</span>
+              <span class="subtab-count" id="chatCount">0</span>
+            </button>
+            <button type="button" role="tab" class="subtab" data-collab-tab="links" id="collabTabLinks">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 11.5 11.5 8.5"/><path d="M7.2 13.8a3.2 3.2 0 0 1 0-4.5l1.6-1.6a3.2 3.2 0 0 1 4.5 0"/><path d="M12.8 6.2a3.2 3.2 0 0 1 0 4.5l-1.6 1.6a3.2 3.2 0 0 1-4.5 0"/></svg>
+              <span>Shared Links</span>
+              <span class="subtab-count" id="linksCount">0</span>
+            </button>
+            <button type="button" role="tab" class="subtab" data-collab-tab="gallery" id="collabTabGallery">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.2" r="1.2"/><path d="m17 13-3.5-3.5-4.5 4.5-2-2L3 16"/></svg>
+              <span>Gallery</span>
+              <span class="subtab-count" id="galleryCount">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-panel: Team Chat -->
+      <div class="collab-panel" id="collabPanelChat">
+        <div class="chat-layout">
+          <div class="chat-shell" id="chatDropZone">
+            <div class="chat-feed" id="chatFeed" aria-live="polite"></div>
+
+            <form class="chat-composer" id="chatForm">
+              <div class="composer-attachments" id="composerAttachments" hidden></div>
+
+              <div class="composer-link-row" id="composerLinkRow" hidden>
+                <div class="composer-link-fields">
+                  <input type="url" id="chatLinkUrl" placeholder="https://preview.example.com" aria-label="Link URL">
+                  <input type="text" id="chatLinkTitle" placeholder="Link label (optional)" maxlength="140" aria-label="Link title">
+                </div>
+                <div class="composer-link-opts">
+                  <label class="inline-check">
+                    <input type="checkbox" id="chatSaveLink" checked>
+                    <span>Also save to Shared Links</span>
+                  </label>
+                  <button type="button" class="btn-icon-sm" id="closeChatLinkBtn" aria-label="Remove link attachment">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="composer-input-wrap">
+                <textarea id="chatInput" rows="2" maxlength="4000" placeholder="Write a message, drop or paste screenshots (Ctrl+V)…"></textarea>
+              </div>
+
+              <div class="composer-bar">
+                <div class="composer-tools">
+                  <input type="file" id="chatFileInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+                  <button type="button" class="btn btn-ghost btn-sm" id="chatUploadBtn">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.2" r="1.2"/><path d="m17 13-3.5-3.5-4.5 4.5-2-2L3 16"/></svg>
+                    <span>Screenshot</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="chatLinkToggleBtn">
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 11.5 11.5 8.5"/><path d="M7.2 13.8a3.2 3.2 0 0 1 0-4.5l1.6-1.6a3.2 3.2 0 0 1 4.5 0"/><path d="M12.8 6.2a3.2 3.2 0 0 1 0 4.5l-1.6 1.6a3.2 3.2 0 0 1-4.5 0"/></svg>
+                    <span>Attach link</span>
+                  </button>
+                </div>
+                <div class="composer-submit">
+                  <span class="composer-hint">Enter to send · Shift+Enter new line</span>
+                  <button type="submit" class="btn btn-primary btn-sm" id="chatSendBtn">
+                    <span>Send</span>
+                    <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10h12.5M11 5l5 5-5 5"/></svg>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <aside class="collab-rail" aria-label="Quick access">
+            <div class="rail-card">
+              <div class="rail-card-head">
+                <h2>Recent screenshots</h2>
+                <button type="button" class="text-link" data-jump-collab="gallery">View gallery</button>
+              </div>
+              <div class="mini-gallery" id="railGallery"></div>
+            </div>
+
+            <div class="rail-card">
+              <div class="rail-card-head">
+                <h2>Shared links</h2>
+                <button type="button" class="text-link" data-jump-collab="links">Manage</button>
+              </div>
+              <div class="mini-links" id="railLinks"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Sub-panel: Shared Links -->
+      <div class="collab-panel" id="collabPanelLinks" hidden>
+        <form class="add-link-card" id="addLinkForm">
+          <div class="add-link-grid">
+            <label class="field">
+              <span>URL</span>
+              <input type="url" id="linkUrlInput" required placeholder="https://staging.example.com">
+            </label>
+            <label class="field">
+              <span>Title</span>
+              <input type="text" id="linkTitleInput" required maxlength="140" placeholder="Staging preview build">
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <select id="linkCategoryInput">
+                <option value="Preview">Preview</option>
+                <option value="Design">Design</option>
+                <option value="Docs">Docs</option>
+                <option value="Staging">Staging</option>
+                <option value="Reference">Reference</option>
+                <option value="General">General</option>
+              </select>
+            </label>
+          </div>
+          <div class="add-link-footer">
+            <input type="text" id="linkNoteInput" class="note-input" maxlength="400" placeholder="Optional note or context for this link…">
+            <label class="inline-check">
+              <input type="checkbox" id="linkShareChat">
+              <span>Post to Team Chat</span>
+            </label>
+            <button type="submit" class="btn btn-primary btn-sm" id="addLinkBtn">Add link</button>
+          </div>
+        </form>
+
+        <div class="links-toolbar">
+          <div class="filter-pills" id="linkCategoryPills"></div>
+          <label class="search-field search-field-sm">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg>
+            <input type="search" id="linkSearch" placeholder="Filter links…" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="links-grid" id="linksGrid"></div>
+      </div>
+
+      <!-- Sub-panel: Screenshot Gallery -->
+      <div class="collab-panel" id="collabPanelGallery" hidden>
+        <div class="upload-zone" id="galleryDropZone">
+          <input type="file" id="galleryFileInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+          <div class="upload-zone-icon" aria-hidden="true">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16.5v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/></svg>
+          </div>
+          <div class="upload-zone-copy">
+            <strong>Upload screenshots to the gallery</strong>
+            <span>Drag and drop PNG, JPG, WebP or GIF images here, paste from clipboard, or browse files. Saved locally in project storage.</span>
+          </div>
+          <div class="upload-zone-controls">
+            <input type="text" id="galleryCaptionInput" maxlength="300" placeholder="Optional caption for upload…" aria-label="Screenshot caption">
+            <button type="button" class="btn btn-primary btn-sm" id="galleryBrowseBtn">Choose images</button>
+          </div>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- ACTIVITY VIEW -->
+    <section class="view" id="viewActivity" hidden>
+      <div class="view-header">
+        <div>
+          <h1>Activity feed</h1>
+          <p class="view-sub">Complete timeline of checklist changes, comments, shared links, and screenshot uploads.</p>
+        </div>
+        <div class="filter-pills" id="activityFilters"></div>
+      </div>
+
+      <div class="activity-list" id="activityFeed"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Connected Reporting</span>
+    <span>Shared delivery &amp; collaboration workspace</span>
+  </footer>
+
+  <!-- TASK DETAIL SLIDE-OVER DRAWER -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="taskDrawer" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <div class="drawer-crumbs" id="drawerCrumbs"></div>
+      <button type="button" class="btn-icon" id="closeDrawerBtn" aria-label="Close item details">
+        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- IDENTITY / DISPLAY NAME DIALOG -->
+  <dialog class="mini-dialog" id="identityDialog">
+    <form method="dialog" id="identityForm">
+      <div class="mini-dialog-head">
+        <h2>Your workspace identity</h2>
+        <button type="button" class="btn-icon" id="closeIdentityBtn" aria-label="Close">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
+        </button>
+      </div>
+      <p class="mini-dialog-copy">You are signed in as <strong id="identityRoleText"></strong>. Set an optional display name to show alongside your role on comments, checklist updates, and chat messages.</p>
+      <label class="field">
+        <span>Display name (optional)</span>
+        <input type="text" id="identityNameInput" maxlength="60" placeholder="e.g. Sarah, Alex, Dr. Patel">
+      </label>
+      <div class="mini-dialog-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="clearIdentityBtn">Use role only</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save name</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- FULLSCREEN SCREENSHOT LIGHTBOX -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+    <div class="lightbox-bar">
+      <div class="lightbox-meta" id="lightboxMeta"></div>
+      <div class="lightbox-actions">
+        <button type="button" class="lb-btn" id="lbZoomBtn" title="Toggle zoom">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3M9 6.5v5M6.5 9h5"/></svg>
+        </button>
+        <a class="lb-btn" id="lbDownloadBtn" download title="Download screenshot">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5v9m0 0-3.5-3.5M10 12.5l3.5-3.5M4 15.5h12"/></svg>
+        </a>
+        <button type="button" class="lb-btn lb-btn-danger" id="lbDeleteBtn" title="Delete screenshot" hidden>
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6h11M8 6V4.5h4V6m-5.5 0 .7 10h5.6l.7-10"/></svg>
+        </button>
+        <button type="button" class="lb-btn" id="lbCloseBtn" aria-label="Close lightbox">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="lightbox-stage" id="lightboxStage">
+      <button type="button" class="lb-nav lb-prev" id="lbPrevBtn" aria-label="Previous screenshot">
+        <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <div class="lightbox-img-wrap" id="lightboxImgWrap">
+        <img id="lightboxImg" alt="">
+      </div>
+      <button type="button" class="lb-nav lb-next" id="lbNextBtn" aria-label="Next screenshot">
+        <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="lightbox-footer">
+      <div class="lightbox-caption-wrap" id="lightboxCaptionWrap"></div>
+      <span class="lightbox-counter" id="lightboxCounter"></span>
+    </div>
+  </div>
+
+  <!-- TOAST FEEDBACK -->
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

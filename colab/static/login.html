@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — Connected Reporting</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="auth-body">
+  <main class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="/logo.png" alt="Connected Reporting" class="auth-logo">
+      </div>
+
+      <h1 class="auth-title">Sign in to workspace</h1>
+      <p class="auth-sub">Enter your account username and password to access the Connected Reporting delivery workspace.</p>
+
+      <div class="auth-error" id="authError" role="alert" hidden></div>
+
+      <form class="auth-form" id="loginForm">
+        <label class="field">
+          <span>Username</span>
+          <input type="text" id="loginUser" name="username" autocomplete="username" required autofocus placeholder="e.g. Mike, Editor, Nicky, owner, client">
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <div class="password-wrap">
+            <input type="password" id="loginPass" name="password" autocomplete="current-password" required placeholder="Enter your password">
+            <button type="button" class="password-toggle" id="togglePassBtn" aria-label="Show password" title="Show password">
+              <svg class="icon" id="eyeIcon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5Z"/><circle cx="10" cy="10" r="2.2"/></svg>
+            </button>
+          </div>
+        </label>
+
+        <button type="submit" class="btn btn-primary auth-submit" id="loginBtn">
+          <span>Sign in</span>
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <p class="auth-foot">Connected Reporting · Shared delivery &amp; collaboration workspace</p>
+  </main>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const userEl = document.getElementById('loginUser');
+    const passEl = document.getElementById('loginPass');
+    const btn = document.getElementById('loginBtn');
+    const errEl = document.getElementById('authError');
+    const toggleBtn = document.getElementById('togglePassBtn');
+
+    toggleBtn.addEventListener('click', () => {
+      const showing = passEl.type === 'text';
+      passEl.type = showing ? 'password' : 'text';
+      toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      toggleBtn.setAttribute('title', showing ? 'Show password' : 'Hide password');
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      errEl.hidden = true;
+      btn.disabled = true;
+      try {
+        const res = await fetch(location.origin + '/api/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Project-Action': '1',
+          },
+          body: JSON.stringify({
+            username: userEl.value.trim(),
+            password: passEl.value,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Invalid username or password');
+        }
+        localStorage.removeItem('cr_author_name');
+        location.replace(location.origin + '/' + (location.hash || ''));
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.hidden = false;
+        passEl.focus();
+        passEl.select();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

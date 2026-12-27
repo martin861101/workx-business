@@ -1,0 +1,9 @@
+.env
+node_modules/
+dist/
+data/
+uploads/
+projects/
+# Customer uploads
+project-files/
+clients/
